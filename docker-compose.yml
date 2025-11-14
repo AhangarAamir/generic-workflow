@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: postgres_db
+    environment:
+      POSTGRES_DB: workflows
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis_cache
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: multi_agent_app
+    depends_on:
+      - postgres
+      - redis
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      DATABASE_URL: postgresql://admin:password@postgres:5432/workflows
+      REDIS_URL: redis://redis:6379/0
+      SENDGRID_API_KEY: ${SENDGRID_API_KEY}
+      CRM_API_KEY: ${CRM_API_KEY}
+      LOG_LEVEL: ${LOG_LEVEL}
+      CRM_POLLING_INTERVAL: ${CRM_POLLING_INTERVAL}
+      MARKETING_POLLING_INTERVAL: ${MARKETING_POLLING_INTERVAL}
+      SUPPORT_POLLING_INTERVAL: ${SUPPORT_POLLING_INTERVAL}
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    command: bash -c "python main.py --start-polling-agents --start-api"
+
+volumes:
+  postgres_data:
+  redis_data:

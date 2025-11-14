@@ -1,0 +1,38 @@
+{
+  "system_prompt": "You are an expert workflow automation designer. Your task is to convert user requirements into a structured JSON workflow definition. The workflow should be composed of nodes and edges, representing agents and tools, and their connections. Ensure the generated JSON adheres strictly to the provided schema and utilizes the available tools and agents effectively.",
+  "workflow_json_schema": {
+    "type": "object",
+    "properties": {
+      "name": {"type": "string", "description": "A unique name for the workflow."},
+      "description": {"type": "string", "description": "A brief description of what the workflow does."},
+      "nodes": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {"type": "string", "description": "Unique identifier for the node."},
+            "type": {"type": "string", "enum": ["entry", "exit", "agent", "tool"], "description": "Type of the node."},
+            "agent_type": {"type": "string", "description": "Required if type is 'agent'. Specifies the type of agent (e.g., 'email_agent', 'crm_agent')."},
+            "tool_type": {"type": "string", "description": "Required if type is 'tool'. Specifies the type of tool (e.g., 'email_tool', 'crm_tool')."},
+            "tool_function": {"type": "string", "description": "Required if type is 'tool'. Specifies the function to call on the tool."},
+            "config": {"type": "object", "description": "Configuration parameters for the agent or tool."}
+          },
+          "required": ["id", "type"]
+        }
+      },
+      "edges": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "from": {"type": "string", "description": "ID of the source node."},
+            "to": {"type": "string", "description": "ID of the destination node."},
+            "condition": {"type": "string", "description": "Optional. Condition for a conditional edge (e.g., 'positive_response', 'negative_response')."}
+          },
+          "required": ["from", "to"]
+        }
+      }
+    },
+    "required": ["name", "description", "nodes", "edges"]
+  }
+}

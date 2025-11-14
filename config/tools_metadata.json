@@ -1,0 +1,38 @@
+{
+  "tools": [
+    {
+      "name": "email_tool",
+      "description": "Send and receive emails",
+      "functions": ["send_email", "read_email", "check_inbox"],
+      "parameters": {
+        "send_email": ["to", "subject", "body", "attachments"]
+      }
+    },
+    {
+      "name": "crm_tool",
+      "description": "Interact with CRM system",
+      "functions": ["get_lead", "update_lead", "create_task", "log_activity"],
+      "parameters": {
+        "update_lead": ["lead_id", "fields"],
+        "create_task": ["lead_id", "task_data"],
+        "log_activity": ["lead_id", "activity"]
+      }
+    },
+    {
+      "name": "calendar_tool",
+      "description": "Manage calendar events",
+      "functions": ["create_event", "get_events", "update_event"],
+      "parameters": {
+        "create_event": ["title", "start_time", "end_time", "attendees"]
+      }
+    },
+    {
+      "name": "document_tool",
+      "description": "Generate and manage documents",
+      "functions": ["generate_document", "upload_document", "get_document_content"],
+      "parameters": {
+        "generate_document": ["template_id", "data", "output_format"]
+      }
+    }
+  ]
+}

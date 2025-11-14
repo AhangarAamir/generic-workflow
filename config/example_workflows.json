@@ -1,0 +1,54 @@
+{
+  "examples": [
+    {
+      "name": "Lead Nurturing Workflow",
+      "description": "A workflow to nurture new leads through a series of emails and CRM updates.",
+      "workflow": {
+        "nodes": [
+          {"id": "start", "type": "entry"},
+          {"id": "send_intro_email", "type": "agent", "agent_type": "email_agent", "config": {"prompt_template": "intro_email_template"}},
+          {"id": "update_crm_contacted", "type": "agent", "agent_type": "crm_agent", "config": {"update_fields": {"status": "contacted"}, "log_activity": true}},
+          {"id": "wait_for_response", "type": "tool", "tool_type": "email_tool", "tool_function": "check_inbox", "config": {"timeout": 259200}},
+          {"id": "analyze_response", "type": "agent", "agent_type": "analysis_agent"},
+          {"id": "decide_next_step", "type": "agent", "agent_type": "decision_agent", "config": {"condition": "state.analysis.interest_level > 0.7"}},
+          {"id": "send_followup_email", "type": "agent", "agent_type": "email_agent", "config": {"prompt_template": "followup_email_template"}},
+          {"id": "create_sales_task", "type": "tool", "tool_type": "crm_tool", "tool_function": "create_task", "config": {"task_data": {"subject": "Follow up with lead", "priority": "high"}}},
+          {"id": "end", "type": "exit"}
+        ],
+        "edges": [
+          {"from": "start", "to": "send_intro_email"},
+          {"from": "send_intro_email", "to": "update_crm_contacted"},
+          {"from": "update_crm_contacted", "to": "wait_for_response"},
+          {"from": "wait_for_response", "to": "analyze_response"},
+          {"from": "analyze_response", "to": "decide_next_step"},
+          {"from": "decide_next_step", "to": "send_followup_email", "condition": "positive_response"},
+          {"from": "decide_next_step", "to": "end", "condition": "negative_response"},
+          {"from": "send_followup_email", "to": "create_sales_task"},
+          {"from": "create_sales_task", "to": "end"}
+        ]
+      }
+    },
+    {
+      "name": "Support Ticket Escalation",
+      "description": "A workflow to escalate support tickets based on urgency and sentiment.",
+      "workflow": {
+        "nodes": [
+          {"id": "start", "type": "entry"},
+          {"id": "analyze_ticket", "type": "agent", "agent_type": "analysis_agent", "config": {"analysis_type": "sentiment"}},
+          {"id": "decide_escalation", "type": "agent", "agent_type": "decision_agent", "config": {"condition": "state.analysis.sentiment < 0.3"}},
+          {"id": "create_escalation_task", "type": "tool", "tool_type": "crm_tool", "tool_function": "create_task", "config": {"task_data": {"subject": "Escalate support ticket", "priority": "urgent"}}},
+          {"id": "send_internal_notification", "type": "agent", "agent_type": "email_agent", "config": {"prompt_template": "escalation_notification_template"}},
+          {"id": "end", "type": "exit"}
+        ],
+        "edges": [
+          {"from": "start", "to": "analyze_ticket"},
+          {"from": "analyze_ticket", "to": "decide_escalation"},
+          {"from": "decide_escalation", "to": "create_escalation_task", "condition": "escalate"},
+          {"from": "decide_escalation", "to": "end", "condition": "no_escalation"},
+          {"from": "create_escalation_task", "to": "send_internal_notification"},
+          {"from": "send_internal_notification", "to": "end"}
+        ]
+      }
+    }
+  ]
+}

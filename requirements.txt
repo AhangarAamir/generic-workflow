@@ -1,0 +1,16 @@
+langgraph
+langchain
+langchain-anthropic
+fastapi
+uvicorn
+pydantic
+peewee
+peewee-migrate
+psycopg2-binary
+redis
+python-dotenv
+sendgrid
+httpx
+oauthlib
+requests_oauthlib
+
